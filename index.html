@@ -1,0 +1,271 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> Smart Attendance System - Neon Dark UI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ===== Body & Canvas ===== */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin:0; padding:20px;
+    background:#0a0a0a;
+    color:#fff;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+#bgCanvas {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index: -1;
+}
+
+/* ===== Headers ===== */
+h2 { text-align:center; margin-bottom:20px; font-weight:700; color:#0ff; text-shadow:0 0 5px #0ff; }
+
+/* ===== Role Selection ===== */
+#roleSelection { text-align:center; margin-bottom:20px; }
+.role-btn {
+    padding: 12px 25px; margin: 10px;
+    background: linear-gradient(90deg,#6fcf97,#34a853);
+    color:white; border:none; cursor:pointer; border-radius:8px; font-weight:bold; 
+    transition:0.3s; box-shadow:0 0 8px #0ff;
+}
+.role-btn:hover { opacity:0.9; }
+
+/* ===== Alert Box ===== */
+.alert-box {
+    display: none;
+    padding: 12px; margin-bottom:15px;
+    background-color: rgba(255,50,50,0.9);
+    border-left: 6px solid #f44336; border-radius:5px;
+    color:white;
+}
+
+/* ===== Input Card ===== */
+.input-card {
+    background: rgba(20,20,20,0.85);
+    padding:20px;
+    margin:0 auto 30px auto;
+    border-radius:12px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.5);
+    max-width:400px;
+}
+.input-card label { display:block; margin-top:10px; font-weight:bold; color:#0ff; }
+.input-card input, .input-card select, .input-card button {
+    width:100%; padding:8px; margin-top:5px; border-radius:6px; border:1px solid #555;
+    background:#222; color:#fff;
+}
+.input-card input:focus, .input-card select:focus { border-color:#0ff; box-shadow:0 0 10px rgba(0,255,255,0.3); }
+.input-card button {
+    background: linear-gradient(90deg,#6fcf97,#34a853);
+    color:white; border:none; cursor:pointer; font-weight:bold; margin-top:15px;
+}
+.input-card button:hover { opacity:0.9; }
+
+/* ===== Admin Table ===== */
+#adminSection { overflow-x:auto; display:none; }
+#trackerTable {
+    border-collapse:collapse; width:100%; font-size:12px; margin-top:20px;
+    background: rgba(20,20,20,0.85); border-radius:8px; overflow:hidden;
+}
+#trackerTable th, #trackerTable td { border:1px solid #333; padding:6px; text-align:center; }
+#trackerTable th { background: linear-gradient(90deg,#81ecec,#00cec9); color:#000; font-weight:600; }
+#trackerTable tr:nth-child(even) { background: rgba(30,30,30,0.7); }
+#trackerTable tr:nth-child(odd) { background: rgba(50,50,50,0.6); }
+#trackerTable tr:hover { background: rgba(0,255,255,0.2); }
+
+/* ===== Row Highlights ===== */
+.total-row { background-color: rgba(255,230,230,0.8); font-weight:bold; }
+.week4-row, .week9-row, .week15-row { font-style:italic; background-color: rgba(255,240,179,0.8); }
+.average-row { background-color: rgba(208,240,208,0.8); font-weight:bold; }
+.morning { background-color: rgba(173,216,230,0.5); }
+.afternoon { background-color: rgba(255,255,153,0.5); }
+.evening { background-color: rgba(255,204,153,0.5); }
+.weekend { background-color: rgba(144,238,144,0.5); }
+
+/* ===== Download Buttons ===== */
+#downloadExcelBtn, #downloadPdfBtn {
+    padding:10px 20px; margin:10px 0;
+    background: linear-gradient(90deg,#56ccf2,#2f80ed);
+    border:none; color:white; border-radius:6px; cursor:pointer; font-weight:bold;
+}
+#downloadExcelBtn:hover, #downloadPdfBtn:hover { opacity:0.9; }
+
+/* ===== Responsive ===== */
+@media (max-width:768px){
+    .input-card{ width:90%; }
+    input, select, button{ width:100%; }
+    #trackerTable{ font-size:10px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<h2> SMART ATTENDANCE SYSTEM</h2>
+
+<div id="roleSelection">
+    <button class="role-btn" onclick="setRole('teacher')">Teacher</button>
+    <button class="role-btn" onclick="setRole('admin')">Admin</button>
+</div>
+
+<div id="alertBox" class="alert-box"></div>
+
+<!-- TEACHER SECTION -->
+<div id="teacherSection" style="display:none;">
+    <div class="input-card">
+        <label for="name">Staff Name</label>
+        <input type="text" id="name">
+        <label for="taught">Taught Hours</label>
+        <select id="taught">
+            <option value="">Select</option>
+            <option value="2.5">2.5</option>
+            <option value="3">3</option>
+        </select>
+        <label for="faculty">Faculty</label>
+        <select id="faculty">
+            <option value="">Select Faculty</option>
+            <option>Management & Business Studies</option>
+            <option>Mass Communication</option>
+            <option>Film Making & Film Production</option>
+            <option>Industrial Art & Design</option>
+            <option>Leisure, Tourism & Hotel Management</option>
+            <option>Mathematics & Computer Science</option>
+            <option>Physics & Mathematics</option>
+            <option>History & Geography</option>
+            <option>ALL</option>
+        </select>
+        <label for="day">Day</label>
+        <select id="day">
+            <option value="">Select Day</option>
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option>
+            <option>Saturday</option><option>Sunday</option>
+        </select>
+        <label for="mode">Mode</label>
+        <select id="mode">
+            <option value="">Select Mode</option>
+            <option>Morning</option><option>Afternoon</option><option>Evening</option>
+            <option>Day</option><option>Weekend</option>
+        </select>
+        <label for="projector">Projector Name</label>
+        <input type="text" id="projector">
+        <button id="addBtn">SUBMIT</button>
+    </div>
+</div>
+
+<!-- ADMIN SECTION -->
+<div id="adminSection">
+    <button id="downloadExcelBtn">Download as Excel</button>
+    <button id="downloadPdfBtn">Download as PDF</button>
+    <table id="trackerTable">
+        <thead>
+            <tr>
+                <th>Staff Name</th><th>Faculty</th><th>Week</th><th>Day</th><th>Mode</th><th>Time</th>
+                <th>Date & Time</th><th>Expected Lecture Hours</th><th>No. of Students</th><th>Taught Hours</th>
+                <th>Total Exp</th><th>Total Taught</th><th>%</th><th>Projector</th><th>Message / CAT1</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<!-- JS Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+// ===== Live Neon Background =====
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let w,h;
+function resizeCanvas(){ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+let particles=[];
+for(let i=0;i<150;i++){
+    particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-0.5)*1.2,vy:(Math.random()-0.5)*1.2,size:Math.random()*2+1,color:`hsl(${Math.random()*360},80%,60%)`});
+}
+function animate(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0||p.x>w)p.vx*=-1;
+        if(p.y<0||p.y>h)p.vy*=-1;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fillStyle=p.color;
+        ctx.shadowBlur=10; ctx.shadowColor=p.color;
+        ctx.fill();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+// ===== Role Selection =====
+function setRole(role){
+    document.getElementById("teacherSection").style.display = role==="teacher"?"block":"none";
+    document.getElementById("adminSection").style.display = role==="admin"?"block":"none";
+}
+
+// ===== Alert =====
+function showAlert(msg){
+    let box=document.getElementById("alertBox");
+    box.innerText=msg;
+    box.style.display='block';
+    setTimeout(()=>{box.style.display='none';},3000);
+}
+
+// ===== Teacher Entry =====
+const modeTimeMap={Morning:"08:00-10:30",Afternoon:"11:50-14:20",Evening:"17:30-20:00",Day:"08:00-17:30",Weekend:"08:00-17:30"};
+const modeClassMap={Morning:"morning",Afternoon:"afternoon",Evening:"evening",Day:"",Weekend:"weekend"};
+let nextWeekTracker={};
+
+document.getElementById("addBtn").addEventListener("click", addEntry);
+function addEntry(){
+    let name=document.getElementById("name").value.trim();
+    let taught=Number(document.getElementById("taught").value);
+    let faculty=document.getElementById("faculty").value;
+    let day=document.getElementById("day").value;
+    let mode=document.getElementById("mode").value;
+    let projector=document.getElementById("projector").value.trim();
+    if(!name||!taught||!faculty||!day||!mode||!projector){showAlert("Please fill all fields!"); return;}
+    if(taught!==2.5 && taught!==3){showAlert("Select either 2.5 or 3 hours!"); return;}
+    let time=modeTimeMap[mode], modeClass=modeClassMap[mode], nextWeek=nextWeekTracker[name]||1;
+    insertWeek(name,faculty,nextWeek,taught,day,mode,time,modeClass,projector);
+    nextWeekTracker[name]=nextWeek+1;
+    document.getElementById("name").value="";
+    document.getElementById("taught").value="";
+    document.getElementById("faculty").value="";
+    document.getElementById("day").value="";
+    document.getElementById("mode").value="";
+    document.getElementById("projector").value="";
+}
+
+// ===== Insert Week =====
+function insertWeek(name,faculty,week,taught,day,mode,time,modeClass,projector){
+    let tbody=document.getElementById("tableBody");
+    let row=document.createElement("tr");
+    if(modeClass) row.classList.add(modeClass);
+    row.setAttribute("data-week",week);
+    let now=new Date();
+    let dateStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+
+                String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    row.innerHTML=`<td>${name}</td><td>${faculty}</td><td>Week ${week}</td><td>${day}</td><td>${mode}</td><td>${time}</td>
+        <td>${dateStr}</td><td>2.5</td><td>-</td><td>${taught}</td><td>-</td><td>-</td><td>-</td><td>${projector}</td><td></td>`;
+    tbody.appendChild(row);
+}
+
+// ===== Excel & PDF Download =====
+document.getElementById("downloadExcelBtn").addEventListener("click", downloadExcel);
+document.getElementById("downloadPdfBtn").addEventListener("click", downloadPDF);
+function downloadExcel(){ let wb=XLSX.utils.table_to_book(document.getElementById("trackerTable")); XLSX.writeFile(wb,"SmartTracker.xlsx"); }
+function downloadPDF(){ const { jsPDF } = window.jspdf; let doc=new jsPDF(); doc.autoTable({ html:'#trackerTable'}); doc.save('SmartTracker.pdf'); }
+</script>
+
+</body>
+</html>
